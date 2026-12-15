@@ -8,7 +8,7 @@ from yardmaster.model import Chat, Turn
 from yardmaster.safe_io import MAX_FILE, iter_jsonl, read_text
 from yardmaster.timeutil import parse_ts
 
-from . import COLLECTORS, CollectorContext, in_project, mtime_utc, skip_linked
+from . import COLLECTORS, CollectorContext, in_project, mtime_utc, nat, skip_linked
 
 NANO_PER_CREDIT = 1e9
 
@@ -94,6 +94,15 @@ def collect(ctx: CollectorContext) -> list[Chat]:
         else:
             status = snap.get("aiCreditsStatus", "complete")
             note = "" if status == "complete" else f"aiCreditsStatus={status}"
+        model_credits = {}
+        for m, v in models.items():
+            v = v if isinstance(v, dict) else {}
+            u = v.get("usage") if isinstance(v.get("usage"), dict) else {}
+            # shortcut: modelMetrics usage keys guessed (inputTokens/outputTokens/cacheReadTokens); verify on a live CLI
+            tin, tout, tc = nat(u.get("inputTokens")), nat(u.get("outputTokens")), nat(u.get("cacheReadTokens"))
+            model_credits[m] = float(v["totalNanoAiu"]) / NANO_PER_CREDIT if _is_num(v.get("totalNanoAiu")) else 0.0
+            if counted and (tin or tout or tc):
+                turns.append(Turn("assistant", "", model=m, ts=snap_ts, tokens_in=tin, tokens_out=tout, tokens_cached=tc))
         is_dir = ev.name == "events.jsonl"
         ws_yaml = ev.parent / "workspace.yaml" if is_dir else None
         cwd = _yaml_field(ws_yaml, "cwd") if ws_yaml and ws_yaml.exists() else ""
@@ -110,7 +119,7 @@ def collect(ctx: CollectorContext) -> list[Chat]:
                 turns=turns,
                 requests=user_msgs,
                 credits=float(snap["totalNanoAiu"]) / NANO_PER_CREDIT if counted else 0.0,
-                models={m: 0.0 for m in models},
+                models=model_credits,
                 notes=[note] if note else [],
             )
         )
