@@ -10,7 +10,7 @@ def _w(tmp_path, name, text):
 
 def test_defaults_when_no_files(tmp_path):
     s = load_settings({}, "linux", policy=tmp_path / "none.toml", config=tmp_path / "none2.toml")
-    assert s == Settings(frozenset(), None, False, 40, s.sources)
+    assert s == Settings(frozenset(), None, False, 200, s.sources)
     assert set(s.sources.values()) == {"default"}
 
 

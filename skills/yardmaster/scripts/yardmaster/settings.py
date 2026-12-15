@@ -8,7 +8,7 @@ from pathlib import Path
 from . import paths
 from .safe_io import read_text
 
-DEFAULT_MAX_BATCHES = 40
+DEFAULT_MAX_BATCHES = 200
 KEYS = ("deny_models", "harnesses", "redact_pii", "max_batches")
 
 

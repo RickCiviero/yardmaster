@@ -49,7 +49,8 @@ On success the tool prints `Batches written to: <DIR>`; that folder is the **sur
 ## Step 3: judge
 
 For each batch N shown in `$DIR/manifest.json`, read it with `$YM preview N`, **only** that way. For every chat id in
-it, produce one verdict. A chat may appear as several chunks (`chunk i/n`): give ONE verdict, judged on all its chunks.
+it, produce one verdict. If a preview comes back cut off (the harness shortened it or saved it elsewhere), do not
+read any other file: run `$YM survey` again with a smaller `--batch-tokens` (e.g. 3000). A chat may appear as several chunks (`chunk i/n`): give ONE verdict, judged on all its chunks.
 Judge the work and the strength it needed. Answer three questions for every chat: how strong was the model that did
 it (`model_used`); what is the weakest tier that would have done this job correctly (`sufficient_tier`); and which
 model of that tier would do it (`weakest_sufficient_model`). Never estimate or mention prices: the tool has none.
