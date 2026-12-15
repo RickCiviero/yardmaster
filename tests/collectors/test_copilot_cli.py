@@ -92,3 +92,19 @@ def test_nan_and_negative_nano_ignored(tmp_path):
     jsonl(tmp_path / "session-state" / "x" / "events.jsonl", ev)
     (c,) = collect(_ctx(tmp_path))
     assert c.credits == 0.0 and c.notes == ["no shutdown snapshot (credits unknown)"]
+
+
+def test_tokens_from_model_metrics(tmp_path):
+    import json
+    d = tmp_path / "session-state" / "s1"
+    d.mkdir(parents=True)
+    ts = SINCE.isoformat()
+    ev = [{"type": "user.message", "timestamp": ts, "data": {"content": "hi"}},
+          {"type": "session.shutdown", "timestamp": ts, "data": {
+              "accountingSnapshot": {"totalNanoAiu": 2e9},
+              "modelMetrics": {"gpt-x": {"totalNanoAiu": 2e9, "usage": {"inputTokens": 100, "outputTokens": 20, "cacheReadTokens": 5}}}}}]
+    (d / "events.jsonl").write_text("\n".join(json.dumps(e) for e in ev))
+    c = collect(_ctx(tmp_path))[0]
+    t = [t for t in c.turns if t.role == "assistant"][0]
+    assert (t.tokens_in, t.tokens_out, t.tokens_cached, t.model) == (100, 20, 5, "gpt-x")
+    assert c.models == {"gpt-x": pytest.approx(2.0)}

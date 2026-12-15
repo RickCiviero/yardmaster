@@ -226,7 +226,11 @@ def _cmd_clean(_args) -> int:
 
 def _cmd_ledger(args) -> int:
     settings = load_settings(os.environ, sys.platform)
-    _, _, chats, warnings = _collect(args, _harnesses(args, settings))
+    r, per, chats, warnings = _collect(args, _harnesses(args, settings))
+    print(f"Range: {r.start} .. {r.end} (local time, inclusive)")
+    for h, found in per.items():
+        if not found:
+            print(f"  no chats found for {h}")
     for w in warnings:
         print(f"warning: {w}")
     print(render_ledger(ledger(chats, _catalog())), end="")
