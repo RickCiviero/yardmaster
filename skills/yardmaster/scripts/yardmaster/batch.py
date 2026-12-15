@@ -74,7 +74,7 @@ def _pieces(line: str, limit: int) -> Iterator[str]:
 
 
 def make_batches(
-    chats: list[Chat], *, pii: bool, max_tokens: int = 60_000, tool_cap: int = 8192
+    chats: list[Chat], *, pii: bool, max_tokens: int = 6_000, tool_cap: int = 8192
 ) -> tuple[list[Batch], Counter]:
     counts: Counter = Counter()
     max_chars = 4 * max_tokens

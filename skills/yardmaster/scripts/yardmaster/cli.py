@@ -53,7 +53,7 @@ def _build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("survey", parents=[_common()], help="collect, redact and batch chats for analysis")
     s.add_argument("--yes-expensive", action="store_true")
     s.add_argument("--out", help="directory for the batches (default: a private temp dir)")
-    s.add_argument("--batch-tokens", type=int, default=60_000)
+    s.add_argument("--batch-tokens", type=int, default=6_000)
     s.add_argument("--analysis-model", metavar="[HARNESS:]MODEL", help="the model that will judge the chats (shown only)")
     pv = sub.add_parser("preview", help="print batch N exactly as it would be sent")
     pv.add_argument("n", type=int)
